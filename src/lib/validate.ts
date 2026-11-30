@@ -1,5 +1,6 @@
 import { SUBJECT_IDS } from './data.js'
 import { isValidDate } from './engine.js'
+import type { Changes } from './sync.js'
 import type { ClassConfig, DayRule, Marks, SlotSubject } from './types.js'
 
 export const WINDOW_START = '2026-11-01'
@@ -74,6 +75,21 @@ export const cleanConfig = (raw: unknown): ClassConfig | null => {
     overrides,
     adjust,
   }
+}
+
+/** Validates a batch of edits ("YYYY-MM-DD:period" -> 'A' | 'DL' | null). */
+export const cleanChanges = (raw: unknown): Changes | null => {
+  if (!isObj(raw)) return null
+  const entries = Object.entries(raw)
+  if (entries.length > 1000) return null
+  const out: Changes = {}
+  for (const [key, mark] of entries) {
+    const m = /^(\d{4}-\d{2}-\d{2}):([1-6])$/.exec(key)
+    if (!m || !inWindow(m[1])) return null
+    if (mark !== 'A' && mark !== 'DL' && mark !== null) return null
+    out[key] = mark
+  }
+  return out
 }
 
 export const cleanMarks = (raw: unknown): Marks | null => {

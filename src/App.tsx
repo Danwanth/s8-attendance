@@ -20,7 +20,7 @@ const SYNC_TEXT: Record<Sync, string> = {
   loading: 'Loading your data…',
   saving: 'Saving…',
   saved: 'Synced',
-  error: "Couldn't sync, saved on this device",
+  error: "Couldn't sync yet, saved on this device, retrying",
 }
 
 function Passphrase({ app }: { app: ReturnType<typeof useApp> }) {

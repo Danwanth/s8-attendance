@@ -1,3 +1,4 @@
+import type { Changes } from './sync.js'
 import type { ClassConfig, Marks } from './types.js'
 
 /** True only for a real JSON API answer (Vite's dev server answers /api with HTML). */
@@ -24,13 +25,14 @@ export const fetchMarks = async (pass: string): Promise<Marks | null> => {
   return r && r.status === 200 ? (r.body.marks as Marks) : null
 }
 
-export const saveMarks = async (pass: string, marks: Marks): Promise<boolean> => {
+/** Sends edits to be merged on the server. Returns the merged marks, or null if it didn't go through. */
+export const saveChanges = async (pass: string, changes: Changes): Promise<Marks | null> => {
   const r = await call('/api/me', {
     method: 'PUT',
     headers: { 'x-passphrase': pass, 'content-type': 'application/json' },
-    body: JSON.stringify({ marks }),
+    body: JSON.stringify({ changes }),
   })
-  return !!r && r.status === 200
+  return r && r.status === 200 ? (r.body.marks as Marks) : null
 }
 
 export const saveConfig = async (adminKey: string, config: ClassConfig): Promise<{ ok: boolean; error?: string }> => {
